@@ -1,0 +1,67 @@
+# ========================================
+# SNORT WEBATTACK DETECTION RULES
+# Application-layer attacks (SQLi, XSS, LFI, RFI, etc.)
+# ========================================
+
+# --- SQL INJECTION DETECTION ---
+alert http any any -> any any (msg:"[WebAttack] SQLi - UNION SELECT"; content:"union"; http_uri; nocase; pcre:"/union\s+select/i"; sid:1001001; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - OR 1=1"; content:"or"; http_uri; nocase; pcre:"/or\s+[\d\w]+\s*=\s*[\d\w]+/i"; sid:1001002; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - Single Quote"; content:"' or '"; http_uri; sid:1001003; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - Comment Bypass"; content:"--"; http_uri; sid:1001004; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - SELECT FROM"; content:"select"; http_uri; nocase; content:"from"; http_uri; nocase; distance:0; sid:1001005; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - DROP TABLE"; content:"drop"; http_uri; nocase; content:"table"; http_uri; nocase; sid:1001006; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - INSERT INTO"; content:"insert"; http_uri; nocase; content:"into"; http_uri; nocase; sid:1001007; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - EXEC/EXECUTE"; content:"exec"; http_uri; nocase; sid:1001008; rev:1;)
+
+# --- CROSS-SITE SCRIPTING (XSS) ---
+alert http any any -> any any (msg:"[WebAttack] XSS - Script Tag"; content:"<script"; http_uri; nocase; sid:1001010; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] XSS - JavaScript Event"; content:"javascript:"; http_uri; nocase; sid:1001011; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] XSS - onerror"; content:"onerror="; http_uri; nocase; sid:1001012; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] XSS - onload"; content:"onload="; http_uri; nocase; sid:1001013; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] XSS - alert()"; content:"alert("; http_uri; nocase; sid:1001014; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] XSS - document.cookie"; content:"document.cookie"; http_uri; nocase; sid:1001015; rev:1;)
+
+# --- LOCAL FILE INCLUSION (LFI) ---
+alert http any any -> any any (msg:"[WebAttack] LFI - Directory Traversal"; content:"../"; http_uri; sid:1001020; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] LFI - Windows Path"; content:"..\\"; http_uri; sid:1001021; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] LFI - /etc/passwd"; content:"/etc/passwd"; http_uri; nocase; sid:1001022; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] LFI - /etc/shadow"; content:"/etc/shadow"; http_uri; nocase; sid:1001023; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] LFI - Windows SAM"; content:"windows/system32/config/sam"; http_uri; nocase; sid:1001024; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] LFI - Null Byte Bypass"; content:"%00"; http_uri; sid:1001025; rev:1;)
+
+# --- REMOTE FILE INCLUSION (RFI) ---
+alert http any any -> any any (msg:"[WebAttack] RFI - HTTP Include"; content:"http://"; http_uri; content:"include"; http_uri; nocase; sid:1001030; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] RFI - HTTPS Include"; content:"https://"; http_uri; content:"include"; http_uri; nocase; sid:1001031; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] RFI - FTP Include"; content:"ftp://"; http_uri; sid:1001032; rev:1;)
+
+# --- COMMAND INJECTION ---
+alert http any any -> any any (msg:"[WebAttack] Command Injection - Pipe"; content:"|"; http_uri; sid:1001040; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] Command Injection - Semicolon Chain"; content:";"; http_uri; content:"cat"; http_uri; nocase; sid:1001041; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] Command Injection - /bin/bash"; content:"/bin/bash"; http_uri; nocase; sid:1001042; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] Command Injection - wget"; content:"wget"; http_uri; nocase; sid:1001043; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] Command Injection - curl"; content:"curl"; http_uri; nocase; sid:1001044; rev:1;)
+
+# --- XML EXTERNAL ENTITY (XXE) ---
+alert http any any -> any any (msg:"[WebAttack] XXE - DOCTYPE ENTITY"; content:"<!ENTITY"; http_client_body; nocase; sid:1001050; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] XXE - SYSTEM file"; content:"SYSTEM"; http_client_body; nocase; content:"file://"; http_client_body; nocase; sid:1001051; rev:1;)
+
+# --- SERVER-SIDE REQUEST FORGERY (SSRF) ---
+alert http any any -> any any (msg:"[WebAttack] SSRF - localhost"; content:"localhost"; http_uri; nocase; sid:1001060; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SSRF - 127.0.0.1"; content:"127.0.0.1"; http_uri; sid:1001061; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SSRF - 169.254 metadata"; content:"169.254.169.254"; http_uri; sid:1001062; rev:1;)
+
+# --- PATH TRAVERSAL ---
+alert http any any -> any any (msg:"[WebAttack] Path Traversal - Long Path"; content:"../"; http_uri; content:"../"; http_uri; content:"../"; http_uri; sid:1001070; rev:1;)
+
+# --- SHELLSHOCK ---
+alert http any any -> any any (msg:"[WebAttack] Shellshock - () Exploit"; content:"() {"; http_header; sid:1001080; rev:1;)
+
+# --- WEB SCANNER DETECTION ---
+alert http any any -> any any (msg:"[WebAttack] Nikto Scan"; content:"Nikto"; http_header; nocase; sid:1001090; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] SQLMap Scan"; content:"sqlmap"; http_header; nocase; sid:1001091; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] Burp Suite"; content:"Burp"; http_header; nocase; sid:1001092; rev:1;)
+
+# ========================================
+# NOTE: Network anomalies (Bruteforce, DoS, DDoS, Botnet) 
+# are handled by AI (XGBoost trained on CICIDS2018)
+# ========================================

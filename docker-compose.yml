@@ -1,0 +1,152 @@
+services:
+  # =========================
+  # SNORT IDS SENSOR (DPI)
+  # =========================
+  snort:
+    build: ./snort
+    container_name: snort-sensor
+    network_mode: host
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - SYS_NICE
+    volumes:
+      - ./snort/snort.lua:/usr/local/etc/snort/snort.lua
+      - ./snort/rules:/usr/local/etc/snort/rules
+      - ./data/pcaps:/data/pcaps
+      - ./data/logs:/var/log/snort
+      - ./scripts/snort-entrypoint.sh:/entrypoint.sh
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x snort > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # =========================
+  # SNORT ALERT PARSER
+  # =========================
+  snort-parser:
+    build: ./log-collector
+    container_name: snort-parser
+    networks:
+      - snort-ai-network
+    volumes:
+      - ./data/logs:/var/log/snort:ro
+      - ./data/db:/data/db
+      - ./snort/alert_parser.py:/app/alert_parser.py
+    command: ["python", "/app/alert_parser.py"]
+    depends_on:
+      snort:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # =========================
+  # LOG COLLECTOR (AI INPUT)
+  # =========================
+  log-collector:
+    build: ./log-collector
+    container_name: log-collector
+    networks:
+      - snort-ai-network
+    volumes:
+      - ./data/pcaps:/data/pcaps:ro
+      - ./data/db:/data/db
+      - ./log-collector:/app
+    environment:
+      - API_URL=http://fastapi:8001/predict
+      - PCAP_DIR=/data/pcaps
+      - DB_PATH=/data/db/snort_ai.db
+      - CHECK_INTERVAL=5
+      - BENIGN_SAMPLE_RATE=0.05
+    depends_on:
+      snort:
+        condition: service_healthy
+      fastapi:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os; exit(0 if os.path.exists('/data/pcaps') else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # =========================
+  # FASTAPI AI ENGINE
+  # =========================
+  fastapi:
+    build: ./fastapi
+    container_name: fastapi
+    networks:
+      - snort-ai-network
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./fastapi/app:/app/app
+      - ./data/db:/data/db
+    environment:
+      - MODEL_PATH=/app/model.pkl
+      - SCALER_PATH=/app/scaler.pkl
+      - LE_PATH=/app/label_encoder.pkl
+      - DB_PATH=/data/db/alerts.db
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--log-level", "info"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # =========================
+  # STREAMLIT DASHBOARD
+  # =========================
+  dashboard:
+    build: ./dashboard
+    container_name: dashboard-ui-v2
+    networks:
+      - snort-ai-network
+    ports:
+      - "8502:8501"
+    volumes:
+      - ./dashboard:/app
+      - ./data/db:/data/db  # Removed :ro to allow SQLite to create lock files
+    environment:
+      - PRIMARY_DB_PATH=/data/db/alerts.db
+      - DEMO_DB_PATH=/data/db/demo_alerts.db
+      - USE_DEMO_DATA=0
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8501"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # =========================
+  # VICTIM WEB (ATTACK TARGET)
+  # =========================
+  victim-web:
+    build: ./victim-web
+    container_name: victim-web
+    network_mode: host
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  snort-ai-network:
+    driver: bridge

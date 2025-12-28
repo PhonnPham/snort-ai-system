@@ -1,0 +1,302 @@
+/* Cyber Defense Theme */
+:root {
+    --bg-base: #020617;
+    --bg-panel: #0b1124;
+    --bg-panel-alt: #111b34;
+    --grid-line: rgba(56, 189, 248, 0.08);
+    --border-subtle: rgba(15, 118, 110, 0.4);
+    --text-strong: #f1f5f9;
+    --text-muted: #7dd3fc;
+    --accent-primary: #38bdf8;
+    --accent-secondary: #a855f7;
+    --accent-tertiary: #f97316;
+    --success: #22d3ee;
+    --danger: #fb7185;
+    --warning: #facc15;
+}
+
+html, body, .stApp {
+    background-color: var(--bg-base) !important;
+    color: var(--text-strong) !important;
+    font-family: 'Space Grotesk', 'Inter', 'Segoe UI', sans-serif;
+}
+
+.stApp::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.16), transparent 35%),
+                radial-gradient(circle at 80% 0%, rgba(168, 85, 247, 0.18), transparent 45%),
+                linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
+    z-index: -2;
+}
+
+.stApp::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+                      linear-gradient(180deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.35;
+    z-index: -1;
+}
+
+/* TYPOGRAPHY */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-strong) !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+h1 {
+    font-size: 2.6rem;
+}
+
+p, label, span, .stMarkdown {
+    color: var(--text-strong) !important;
+}
+
+/* HERO SECTION */
+.cyber-hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.75rem;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(14, 165, 233, 0.05));
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(7, 89, 133, 0.25);
+}
+
+.cyber-hero .hero-copy {
+    flex: 2 1 360px;
+}
+
+.cyber-hero .eyebrow {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--accent-primary);
+    margin-bottom: 0.4rem;
+}
+
+.cyber-hero .hero-copy p {
+    color: rgba(7, 36, 65, 0.85);
+    max-width: 620px;
+}
+
+.cyber-hero .hero-side {
+    flex: 1 1 240px;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    background: rgba(15, 118, 110, 0.25);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--success);
+}
+
+.hero-stat {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.hero-stat span {
+    display: block;
+}
+
+.hero-stat .label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.hero-stat .value {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+}
+
+/* STATUS BANNER */
+.status-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    background: var(--bg-panel);
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+.status-pill {
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.status-pill.online {
+    background: rgba(34, 211, 238, 0.15);
+    color: var(--success);
+    border: 1px solid rgba(34, 211, 238, 0.4);
+}
+
+.status-pill.offline {
+    background: rgba(251, 113, 133, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(251, 113, 133, 0.4);
+}
+
+.status-label {
+    font-size: 0.9rem;
+    color: rgba(226, 232, 240, 0.8);
+}
+
+/* PANELS & CARDS */
+.grid-panel {
+    background: var(--bg-panel);
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    border-radius: 14px;
+    padding: 1.25rem;
+    box-shadow: 0 10px 30px rgba(2, 132, 199, 0.08);
+}
+
+div[data-testid="stVerticalBlock"] > div:has(.stMetric) {
+    padding: 1rem;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.12);
+}
+
+div[data-testid="stMetricValue"] {
+    font-size: 2.3rem;
+    color: var(--accent-primary) !important;
+    text-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+}
+
+div[data-testid="stMetricLabel"] {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(148, 163, 184, 0.85) !important;
+}
+
+/* SIDEBAR */
+section[data-testid="stSidebar"] {
+    background: rgba(2, 6, 23, 0.95);
+    border-right: 1px solid rgba(56, 189, 248, 0.12);
+}
+
+section[data-testid="stSidebar"] div,
+section[data-testid="stSidebar"] label {
+    color: var(--text-strong) !important;
+}
+
+section[data-testid="stSidebar"] .stSlider,
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] select,
+section[data-testid="stSidebar"] textarea {
+    background: var(--bg-panel-alt) !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    color: var(--text-strong) !important;
+}
+
+/* TABLES */
+.dataframe {
+    background: rgba(15, 23, 42, 0.85) !important;
+    color: var(--text-strong) !important;
+    border-radius: 12px !important;
+}
+
+.dataframe th {
+    background: rgba(56, 189, 248, 0.15) !important;
+    color: var(--text-strong) !important;
+}
+
+.dataframe td {
+    border-color: rgba(14, 165, 233, 0.08) !important;
+}
+
+.dataframe tr:nth-child(even) {
+    background: rgba(15, 118, 110, 0.08) !important;
+}
+
+/* BUTTONS */
+button[kind="secondary"] {
+    border-radius: 10px !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(168, 85, 247, 0.3)) !important;
+    color: var(--text-strong) !important;
+}
+
+button[kind="secondary"]:hover {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.45);
+}
+
+/* TABS */
+div[data-testid="stTabs"] button {
+    color: rgba(148, 163, 184, 0.8);
+    border-bottom: 1px solid transparent;
+}
+
+div[data-testid="stTabs"] button[aria-selected="true"] {
+    color: var(--accent-secondary);
+    border-bottom: 2px solid var(--accent-secondary);
+}
+
+/* CHARTS */
+[data-testid="stPlotlyContainer"],
+[data-testid="stEcharts"],
+.stDeckGlJsonChart {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    padding: 1rem;
+}
+
+/* LOG TABLE BADGES */
+.threat-benign {
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.threat-malicious {
+    background: rgba(248, 113, 113, 0.12);
+}
+
+/* DOWNLOAD BUTTON */
+[data-baseweb="button"] {
+    border-radius: 999px;
+}
+/* STREAMLIT HEADER / TOP BAR */
+header[data-testid="stHeader"] {
+    /* Cách 1: Làm trong suốt để hiện background gradient phía sau */
+    background-color: transparent !important;
+    
+    /* Cách 2: Nếu bạn muốn màu đặc giống hệt màu nền cơ bản (bỏ comment dòng dưới) */
+    /* background-color: var(--bg-base) !important; */
+}
+
+/* Tùy chọn: Ẩn luôn dải màu trang trí (cầu vồng) mặc định ở mép trên cùng nếu muốn giao diện 'clean' hơn */
+div[data-testid="stDecoration"] {
+    visibility: hidden;
+    height: 0px;
+}
+
+/* Đảm bảo icon menu (hamburger) và nút Deploy có màu sáng */
+header[data-testid="stHeader"] .st-emotion-cache-15zrgzn, /* Class có thể thay đổi tùy version */
+header[data-testid="stHeader"] button {
+    color: var(--text-strong) !important;
+}

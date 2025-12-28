@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+scikit-learn==1.4.2
+imbalanced-learn==0.12.3
+pandas
+joblib
+numpy

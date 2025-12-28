@@ -1,0 +1,128 @@
+# ========================================
+# SNORT 3 WEBATTACK DETECTION RULES
+# Snort 3 compatible syntax
+# ========================================
+
+# --- SQL INJECTION DETECTION ---
+alert http any any -> any any (msg:"[WebAttack] SQLi - UNION SELECT"; http_uri; content:"union",fast_pattern; content:"select"; sid:1001001; rev:3;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - OR equals"; http_uri; content:"or"; content:"="; sid:1001002; rev:3;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - Single Quote OR"; http_uri; content:"'|20|or|20|'"; sid:1001003; rev:3;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - Comment --"; http_uri; content:"--"; sid:1001004; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - Comment #"; http_uri; content:"|20|#"; sid:1001005; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - SELECT FROM"; http_uri; content:"select"; content:"from"; distance:0,within:50; sid:1001006; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - DROP TABLE"; http_uri; content:"drop"; content:"table"; sid:1001007; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] SQLi - admin comment"; http_uri; content:"admin'"; content:"--"; sid:1001009; rev:1;)
+
+# --- CROSS-SITE SCRIPTING (XSS) ---
+alert http any any -> any any (msg:"[WebAttack] XSS - Script Tag"; http_uri; content:"<script",fast_pattern; sid:1001010; rev:3;)
+alert http any any -> any any (msg:"[WebAttack] XSS - JavaScript Protocol"; http_uri; content:"javascript:"; sid:1001011; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] XSS - onerror Event"; http_uri; content:"onerror="; sid:1001012; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] XSS - onload Event"; http_uri; content:"onload="; sid:1001013; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] XSS - alert Function"; http_uri; content:"alert("; sid:1001014; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] XSS - document.cookie"; http_uri; content:"document.cookie"; sid:1001015; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] XSS - SVG onload"; http_uri; content:"<svg"; content:"onload"; sid:1001016; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] XSS - IMG onerror"; http_uri; content:"<img"; content:"onerror"; sid:1001017; rev:1;)
+
+# --- LOCAL FILE INCLUSION (LFI) ---
+alert http any any -> any any (msg:"[WebAttack] LFI - Directory Traversal"; http_uri; content:"../",fast_pattern; sid:1001020; rev:3;)
+alert http any any -> any any (msg:"[WebAttack] LFI - Windows Traversal"; http_uri; content:"..\\"; sid:1001021; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] LFI - /etc/passwd"; http_uri; content:"/etc/passwd"; sid:1001022; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] LFI - /etc/shadow"; http_uri; content:"/etc/shadow"; sid:1001023; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] LFI - Windows SAM"; http_uri; content:"system32"; content:"sam"; sid:1001024; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] LFI - PHP Filter"; http_uri; content:"php://filter"; sid:1001025; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] LFI - PHP Input"; http_uri; content:"php://input"; sid:1001026; rev:1;)
+
+# --- REMOTE FILE INCLUSION (RFI) ---
+alert http any any -> any any (msg:"[WebAttack] RFI - HTTP in Parameter"; http_uri; content:"page=http://"; sid:1001030; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] RFI - HTTPS in Parameter"; http_uri; content:"page=https://"; sid:1001031; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] RFI - FTP Protocol"; http_uri; content:"ftp://"; sid:1001032; rev:2;)
+
+# --- COMMAND INJECTION ---
+alert http any any -> any any (msg:"[WebAttack] CMDi - Semicolon ls"; http_uri; content:";|20|ls"; sid:1001041; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] CMDi - Semicolon cat"; http_uri; content:";|20|cat"; sid:1001042; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] CMDi - Pipe cat"; http_uri; content:"|20||20|cat"; sid:1001043; rev:2;)
+alert http any any -> any any (msg:"[WebAttack] CMDi - whoami"; http_uri; content:"whoami"; sid:1001045; rev:1;)
+alert http any any -> any any (msg:"[WebAttack] CMDi - uname"; http_uri; content:"uname"; sid:1001046; rev:1;)
+
+# ========================================
+# DDOS / DOS ATTACK DETECTION RULES
+# ========================================
+
+# --- HTTP FLOOD DETECTION (DDoS) ---
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[DDoS] HTTP Flood - High Request Rate"; flow:established,to_server; content:"GET"; http_method; detection_filter:track by_src, count 50, seconds 10; sid:2001001; rev:1; priority:1;)
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[DDoS] HTTP POST Flood"; flow:established,to_server; content:"POST"; http_method; detection_filter:track by_src, count 30, seconds 10; sid:2001002; rev:1; priority:1;)
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[DDoS] HTTP HEAD Flood"; flow:established,to_server; content:"HEAD"; http_method; detection_filter:track by_src, count 40, seconds 10; sid:2001003; rev:1; priority:1;)
+
+# --- SYN FLOOD DETECTION (DoS) ---
+alert tcp any any -> $HOME_NET any (msg:"[DoS] SYN Flood Attack"; flags:S; detection_filter:track by_src, count 100, seconds 5; sid:2001010; rev:1; priority:1;)
+alert tcp any any -> $HOME_NET any (msg:"[DoS] SYN-ACK Flood"; flags:SA; detection_filter:track by_src, count 80, seconds 5; sid:2001011; rev:1; priority:1;)
+
+# --- UDP FLOOD DETECTION (DoS) ---
+alert udp any any -> $HOME_NET any (msg:"[DoS] UDP Flood Attack"; detection_filter:track by_src, count 100, seconds 5; sid:2001020; rev:1; priority:1;)
+alert udp any any -> $HOME_NET 53 (msg:"[DoS] DNS Amplification Attack"; detection_filter:track by_src, count 50, seconds 5; sid:2001021; rev:1; priority:1;)
+
+# --- ICMP FLOOD (DoS) ---
+alert icmp any any -> $HOME_NET any (msg:"[DoS] ICMP Flood (Ping Flood)"; detection_filter:track by_src, count 50, seconds 5; sid:2001030; rev:1; priority:1;)
+alert icmp any any -> $HOME_NET any (msg:"[DoS] ICMP Smurf Attack"; itype:8; detection_filter:track by_dst, count 100, seconds 5; sid:2001031; rev:1; priority:1;)
+
+# --- SLOWLORIS ATTACK ---
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[DDoS] Slowloris Attack - Slow Headers"; flow:established,to_server; content:"GET"; http_method; detection_filter:track by_src, count 20, seconds 60; threshold:type both, track by_src, count 5, seconds 120; sid:2001040; rev:1; priority:1;)
+
+# ========================================
+# BRUTEFORCE ATTACK DETECTION RULES
+# ========================================
+
+# --- SSH BRUTEFORCE ---
+alert tcp any any -> $HOME_NET 22 (msg:"[Bruteforce] SSH Brute Force Attempt"; flow:established,to_server; detection_filter:track by_src, count 10, seconds 60; sid:3001001; rev:1; priority:2;)
+alert tcp any any -> $HOME_NET 22 (msg:"[Bruteforce] SSH Failed Login Pattern"; flow:established; content:"Failed password"; detection_filter:track by_src, count 5, seconds 60; sid:3001002; rev:1; priority:2;)
+
+# --- FTP BRUTEFORCE ---
+alert tcp any any -> $HOME_NET 21 (msg:"[Bruteforce] FTP Brute Force Attempt"; flow:established,to_server; content:"USER"; detection_filter:track by_src, count 10, seconds 60; sid:3001010; rev:1; priority:2;)
+alert tcp any any -> $HOME_NET 21 (msg:"[Bruteforce] FTP Failed Login"; flow:established; content:"530"; detection_filter:track by_src, count 5, seconds 60; sid:3001011; rev:1; priority:2;)
+
+# --- HTTP BRUTEFORCE (Login Pages) ---
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[Bruteforce] HTTP Login Brute Force"; flow:established,to_server; content:"POST"; http_method; content:"/login"; http_uri; detection_filter:track by_src, count 15, seconds 60; sid:3001020; rev:1; priority:2;)
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[Bruteforce] HTTP Admin Login Attempt"; flow:established,to_server; content:"POST"; http_method; content:"/admin"; http_uri; detection_filter:track by_src, count 10, seconds 60; sid:3001021; rev:1; priority:2;)
+alert tcp any any -> $HOME_NET [80,443,8080,8443] (msg:"[Bruteforce] HTTP wp-login Brute Force"; flow:established,to_server; content:"POST"; http_method; content:"wp-login.php"; http_uri; detection_filter:track by_src, count 10, seconds 60; sid:3001022; rev:1; priority:2;)
+
+# --- DATABASE BRUTEFORCE ---
+alert tcp any any -> $HOME_NET 3306 (msg:"[Bruteforce] MySQL Connection Flood"; flow:to_server; detection_filter:track by_src, count 20, seconds 60; sid:3001030; rev:1; priority:2;)
+alert tcp any any -> $HOME_NET 5432 (msg:"[Bruteforce] PostgreSQL Connection Flood"; flow:to_server; detection_filter:track by_src, count 20, seconds 60; sid:3001031; rev:1; priority:2;)
+
+# ========================================
+# PORT SCAN DETECTION RULES
+# ========================================
+
+# --- TCP PORT SCAN ---
+alert tcp any any -> $HOME_NET any (msg:"[PortScan] TCP SYN Scan Detected"; flags:S; detection_filter:track by_src, count 20, seconds 5; sid:4001001; rev:1; priority:3;)
+alert tcp any any -> $HOME_NET any (msg:"[PortScan] TCP Connect Scan"; flags:S; threshold:type both, track by_src, count 30, seconds 10; sid:4001002; rev:1; priority:3;)
+alert tcp any any -> $HOME_NET any (msg:"[PortScan] TCP NULL Scan"; flags:0; detection_filter:track by_src, count 15, seconds 5; sid:4001003; rev:1; priority:3;)
+alert tcp any any -> $HOME_NET any (msg:"[PortScan] TCP FIN Scan"; flags:F; detection_filter:track by_src, count 15, seconds 5; sid:4001004; rev:1; priority:3;)
+alert tcp any any -> $HOME_NET any (msg:"[PortScan] TCP XMAS Scan"; flags:FPU; detection_filter:track by_src, count 10, seconds 5; sid:4001005; rev:1; priority:3;)
+
+# --- UDP PORT SCAN ---
+alert udp any any -> $HOME_NET any (msg:"[PortScan] UDP Port Scan"; detection_filter:track by_src, count 30, seconds 10; sid:4001010; rev:1; priority:3;)
+
+# ========================================
+# BOTNET / C2 DETECTION RULES
+# ========================================
+
+# --- IRC BOTNET ---
+alert tcp any any -> any 6667 (msg:"[Botnet] IRC C&C Communication"; flow:established,to_server; content:"JOIN"; content:"PRIVMSG"; sid:5001001; rev:1; priority:2;)
+alert tcp any any -> any [6666,6667,6668,6669] (msg:"[Botnet] Suspicious IRC Connection"; flow:established; sid:5001002; rev:1; priority:2;)
+
+# --- HTTP BOTNET BEACONING ---
+alert http any any -> any any (msg:"[Botnet] Suspicious Periodic HTTP Beacon"; flow:established; detection_filter:track by_src, count 10, seconds 300; sid:5001010; rev:1; priority:2;)
+alert http any any -> any any (msg:"[Botnet] Base64 Encoded Payload"; http_client_body; content:"|00|"; pcre:"/^[A-Za-z0-9+/=]{100,}/"; sid:5001011; rev:1; priority:2;)
+
+# --- DNS TUNNELING (Data Exfiltration) ---
+alert udp any any -> any 53 (msg:"[Infiltration] DNS Tunneling - Long Query"; content:"|01 00 00 01|"; dsize:>128; sid:6001001; rev:1; priority:2;)
+alert udp any any -> any 53 (msg:"[Infiltration] DNS Tunneling - Suspicious TXT Record"; content:"|00 10|"; detection_filter:track by_src, count 20, seconds 60; sid:6001002; rev:1; priority:2;)
+
+# ========================================
+# GENERAL SUSPICIOUS ACTIVITY
+# ========================================
+
+# --- Large Data Transfer (Potential Exfiltration) ---
+alert tcp $HOME_NET any -> any any (msg:"[Infiltration] Large Outbound Data Transfer"; flow:established,from_server; dsize:>50000; detection_filter:track by_src, count 5, seconds 60; sid:7001001; rev:1; priority:2;)
+alert tcp $HOME_NET any -> any [21,22,23,80,443] (msg:"[Infiltration] Suspicious Large Upload"; flow:established,to_server; dsize:>10000; detection_filter:track by_src, count 10, seconds 60; sid:7001002; rev:1; priority:2;)
